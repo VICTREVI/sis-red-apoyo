@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String
+  role      String    // elder | volunteer | admin
+  createdAt DateTime  @default(now())
+  requests    Request[]    // solicitudes hechas por el usuario
+  assignments Assignment[] // asignaciones que recibe si es voluntario
+}
+
+model Request {
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String
+  status      String     @default("pending") // pending | accepted | completed
+  createdAt   DateTime   @default(now())
+  userId      Int
+  user        User       @relation(fields: [userId], references: [id])
+  assignment  Assignment? // una solicitud puede tener una asignación
+}
+
+model Assignment {
+  id          Int      @id @default(autoincrement())
+  requestId   Int      @unique  // Cada solicitud solo puede tener una asignación
+  volunteerId Int
+  assignedAt  DateTime @default(now())
+  completedAt DateTime?
+
+  request     Request  @relation(fields: [requestId], references: [id])
+  volunteer   User     @relation(fields: [volunteerId], references: [id])
+}
